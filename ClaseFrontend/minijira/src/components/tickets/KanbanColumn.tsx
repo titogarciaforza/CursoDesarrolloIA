@@ -5,7 +5,6 @@ import { TicketCard } from './TicketCard';
 import { cn } from '../../lib/cn';
 
 interface KanbanColumnProps {
-  /** Estado que esta columna representa — acepta cualquier TicketState */
   state: TicketState;
   tickets: Ticket[];
 }
@@ -16,24 +15,24 @@ export function KanbanColumn({ state, tickets }: KanbanColumnProps) {
   return (
     <div className="flex flex-col w-[320px] shrink-0">
 
-      {/* Header — label-caps + badge numérico */}
-      <div className="flex items-center justify-between mb-3 px-1">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-brand-on-surface-variant">
+      {/* Header — label-sm all-caps + counter */}
+      <div className="flex items-center justify-between mb-4 px-1">
+        <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-brand-on-surface-variant">
           {state}
         </span>
-        <span className="text-xs bg-brand-surface-container-highest text-brand-on-surface-variant rounded-full px-2 py-0.5 font-medium tabular-nums">
+        <span className="text-[11px] font-bold tabular-nums bg-brand-surface-container-high text-brand-on-surface-variant rounded-full px-2 py-0.5">
           {tickets.length}
         </span>
       </div>
 
-      {/* Zona de drop — Elevación 1: borde outline-variant, fondo container-low */}
+      {/* Drop zone — NO border (no-line rule). Background shift defines the boundary. */}
       <div
         ref={setNodeRef}
         className={cn(
-          'flex-1 rounded-xl p-2 space-y-2 min-h-[200px] transition-colors border',
+          'flex-1 rounded-2xl p-3 space-y-2.5 min-h-[200px] transition-all duration-200',
           isOver
-            ? 'bg-brand-surface-container border-brand-primary border-dashed'
-            : 'bg-brand-surface-container-low border-brand-outline-variant',
+            ? 'bg-brand-primary-container/40 ring-2 ring-brand-primary/25 ring-dashed'
+            : 'bg-brand-surface-container-low',
         )}
       >
         <SortableContext items={tickets.map((t) => t.id)} strategy={verticalListSortingStrategy}>

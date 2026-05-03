@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { Button, Card, TextInput, Title, Text, Divider, Badge } from '@tremor/react';
 import { useAuthStore } from '../store/auth.store';
 import { loginSchema, LoginFormValues } from '../schemas/login.schema';
 
@@ -46,67 +45,105 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-      <Card className="w-full max-w-sm shadow-sm">
-        <div className="mb-6 text-center">
-          <Title className="text-2xl font-bold tracking-tight">Mini Jira</Title>
-          <Text className="mt-1 text-gray-500">Inicia sesión para continuar</Text>
+    <div className="min-h-screen bg-brand-background flex items-center justify-center px-4">
+
+      {/* Decorative ambient blob — blue radial glow */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+      >
+        <div
+          className="absolute -top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[600px] rounded-full opacity-30"
+          style={{ background: 'radial-gradient(circle at 50% 40%, #d7e2ff 0%, transparent 65%)' }}
+        />
+      </div>
+
+      <div className="relative w-full max-w-[360px]">
+
+        {/* Glass card */}
+        <div className="glass rounded-3xl px-8 pt-10 pb-8">
+
+          {/* Header — display-md tight tracking */}
+          <div className="mb-8">
+            <h1 className="text-[2.5rem] font-bold tracking-[-0.02em] leading-none text-brand-on-surface">
+              Mini<br />Jira
+            </h1>
+            <p className="mt-3 text-sm text-brand-on-surface-variant leading-relaxed">
+              Tu espacio de trabajo.<br />Inicia sesión para continuar.
+            </p>
+            {IS_MOCK && (
+              <span className="inline-flex items-center mt-3 gap-1.5 text-[10px] font-bold uppercase tracking-[0.07em] bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" />
+                Modo demo activo
+              </span>
+            )}
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className="block text-[10px] font-bold uppercase tracking-[0.07em] text-brand-on-surface-variant">
+                Email
+              </label>
+              <input
+                {...register('email')}
+                type="email"
+                placeholder="tu@empresa.com"
+                autoComplete="email"
+                className="w-full bg-brand-surface-container-lowest rounded-xl px-4 py-2.5 text-sm text-brand-on-surface placeholder-brand-outline shadow-ghost-border focus:outline-none focus:shadow-[0_0_0_2px_rgba(0,91,191,0.20)] transition-shadow"
+              />
+              {errors.email && (
+                <p className="text-[11px] text-brand-error">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-[10px] font-bold uppercase tracking-[0.07em] text-brand-on-surface-variant">
+                Contraseña
+              </label>
+              <input
+                {...register('password')}
+                type="password"
+                placeholder="••••••••"
+                autoComplete="current-password"
+                className="w-full bg-brand-surface-container-lowest rounded-xl px-4 py-2.5 text-sm text-brand-on-surface placeholder-brand-outline shadow-ghost-border focus:outline-none focus:shadow-[0_0_0_2px_rgba(0,91,191,0.20)] transition-shadow"
+              />
+              {errors.password && (
+                <p className="text-[11px] text-brand-error">{errors.password.message}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full mt-1 bg-primary-gradient text-white rounded-xl px-4 py-3 text-sm font-semibold shadow-elevation-2 hover:opacity-90 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+            >
+              {isSubmitting ? 'Iniciando sesión…' : 'Iniciar sesión →'}
+            </button>
+          </form>
+
+          {/* Demo mode */}
           {IS_MOCK && (
-            <Badge color="amber" className="mt-2">Modo Demo — sin backend</Badge>
+            <>
+              <div className="flex items-center gap-3 my-5">
+                <div className="flex-1 h-px bg-brand-outline-variant/30" />
+                <span className="text-[11px] text-brand-on-surface-variant">o continúa con</span>
+                <div className="flex-1 h-px bg-brand-outline-variant/30" />
+              </div>
+              <button
+                onClick={handleDemoLogin}
+                disabled={demoLoading}
+                className="w-full text-sm font-semibold text-brand-primary hover:bg-brand-primary-container/60 rounded-xl px-4 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {demoLoading ? 'Cargando…' : '🚀  Acceso demo instantáneo'}
+              </button>
+              <p className="mt-3 text-center text-[10px] text-brand-outline">
+                ana@demo.com · demo1234
+              </p>
+            </>
           )}
         </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-            <TextInput
-              {...register('email')}
-              placeholder="tu@empresa.com"
-              type="email"
-              error={!!errors.email}
-              errorMessage={errors.email?.message}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
-            <TextInput
-              {...register('password')}
-              placeholder="••••••••"
-              type="password"
-              error={!!errors.password}
-              errorMessage={errors.password?.message}
-            />
-          </div>
-
-          <Button
-            type="submit"
-            className="w-full mt-2"
-            loading={isSubmitting}
-            disabled={isSubmitting}
-          >
-            Iniciar sesión
-          </Button>
-        </form>
-
-        {IS_MOCK && (
-          <>
-            <Divider>o</Divider>
-            <Button
-              variant="secondary"
-              className="w-full"
-              loading={demoLoading}
-              disabled={demoLoading}
-              onClick={handleDemoLogin}
-            >
-              🚀 Entrar en modo demo
-            </Button>
-            <Text className="mt-2 text-center text-xs text-gray-400">
-              Admin demo: ana@demo.com / demo1234
-            </Text>
-          </>
-        )}
-      </Card>
+      </div>
     </div>
   );
 }

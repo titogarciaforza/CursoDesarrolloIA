@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Table, TableHead, TableHeaderCell, TableBody, TableRow, TableCell, Badge } from '@tremor/react';
+import { Table, TableHead, TableHeaderCell, TableBody, TableRow, TableCell } from '@tremor/react';
 import { useTicketsStore } from '../../store/tickets.store';
 import { StateBadge, PriorityBadge } from '../shared/Badges';
 import { InfiniteList } from '../shared/InfiniteList';
@@ -25,7 +25,7 @@ export function TicketListView() {
   }
 
   return (
-    <div className="p-4">
+    <div className="p-6">
       <InfiniteList onLoadMore={loadMore} hasMore={tickets.length < total} loading={loading}>
         <Table>
           <TableHead>
@@ -42,23 +42,35 @@ export function TicketListView() {
             {tickets.map((ticket) => (
               <TableRow
                 key={ticket.id}
-                className="cursor-pointer hover:bg-gray-50"
+                className="cursor-pointer hover:bg-brand-surface-container-low transition-colors"
                 onClick={() => navigate(`/tickets/${ticket.id}`)}
               >
                 <TableCell>
-                  <span className="font-medium text-gray-800 line-clamp-1">{ticket.title}</span>
-                  {ticket.archived && <Badge color="gray" className="ml-2">Archivado</Badge>}
-                  {ticket.state === 'Bloqueado' && <Badge color="rose" className="ml-2">Bloqueado</Badge>}
+                  <span className="font-medium text-brand-on-surface line-clamp-1">{ticket.title}</span>
+                  {ticket.archived && (
+                    <span className="ml-2 text-[10px] font-bold uppercase tracking-[0.05em] bg-brand-surface-container-high text-brand-on-surface-variant px-2 py-0.5 rounded-full">
+                      Archivado
+                    </span>
+                  )}
+                  {ticket.state === 'Bloqueado' && (
+                    <span className="ml-2 text-[10px] font-bold uppercase tracking-[0.05em] bg-brand-error-container text-brand-on-error-container px-2 py-0.5 rounded-full">
+                      Bloqueado
+                    </span>
+                  )}
                 </TableCell>
                 <TableCell><StateBadge state={ticket.state} /></TableCell>
                 <TableCell><PriorityBadge priority={ticket.priority} /></TableCell>
                 <TableCell>
                   <div className="flex gap-1 flex-wrap">
-                    {ticket.tags.map((t) => <Badge key={t} color="slate">{t}</Badge>)}
+                    {ticket.tags.map((t) => (
+                      <span key={t} className="text-[10px] font-medium bg-brand-surface-container text-brand-on-surface-variant px-2 py-0.5 rounded-full">
+                        {t}
+                      </span>
+                    ))}
                   </div>
                 </TableCell>
-                <TableCell className="text-gray-600">{ticket.assignedToName ?? '—'}</TableCell>
-                <TableCell className="text-gray-400 text-sm">{timeAgo(ticket.updatedAt)}</TableCell>
+                <TableCell className="text-brand-on-surface-variant">{ticket.assignedToName ?? '—'}</TableCell>
+                <TableCell className="text-brand-outline text-sm">{timeAgo(ticket.updatedAt)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

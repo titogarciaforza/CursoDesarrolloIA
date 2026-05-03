@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button, Card, Title, Text, Badge } from '@tremor/react';
 import { ticketsApi } from '../api/tickets.api';
 import { Ticket } from '../types/ticket.types';
 import { useAuthStore } from '../store/auth.store';
@@ -42,8 +41,17 @@ export default function TicketDetailPage() {
 
   useEffect(() => { load(); }, [ticketId]);
 
-  if (loading) return <div className="flex items-center justify-center h-64"><div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" /></div>;
-  if (!ticket) return <div className="p-6"><Text>Ticket no encontrado.</Text></div>;
+  if (loading) return (
+    <div className="flex items-center justify-center h-64">
+      <div className="h-5 w-5 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" />
+    </div>
+  );
+
+  if (!ticket) return (
+    <div className="p-6">
+      <p className="text-brand-on-surface-variant">Ticket no encontrado.</p>
+    </div>
+  );
 
   const editable  = user && canEditTicket(user, ticket);
   const archivable = user && canArchiveTicket(user);
@@ -67,42 +75,61 @@ export default function TicketDetailPage() {
   };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto space-y-4">
+    <div className="p-8 max-w-4xl mx-auto space-y-6">
       {conflict && <ConflictAlert onReload={load} />}
 
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2 flex-wrap">
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
             <StateBadge state={ticket.state} />
             <PriorityBadge priority={ticket.priority} />
-            {ticket.archived && <Badge color="gray">Archivado</Badge>}
-            {ticket.tags.map((tag) => <Badge key={tag} color="slate">{tag}</Badge>)}
+            {ticket.archived && (
+              <span className="text-[10px] font-bold uppercase tracking-[0.05em] bg-brand-surface-container-high text-brand-on-surface-variant px-2.5 py-0.5 rounded-full">
+                Archivado
+              </span>
+            )}
+            {ticket.tags.map((tag) => (
+              <span key={tag} className="text-[10px] font-medium bg-brand-surface-container text-brand-on-surface-variant px-2 py-0.5 rounded-full">
+                {tag}
+              </span>
+            ))}
           </div>
-          <h1 className="text-xl font-semibold text-gray-900 break-words">{ticket.title}</h1>
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-brand-on-surface break-words">
+            {ticket.title}
+          </h1>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {editable && !ticket.archived && (
-            <Button size="xs" variant="secondary" onClick={() => setEditing((v) => !v)}>
+            <button
+              onClick={() => setEditing((v) => !v)}
+              className="px-3 py-1.5 text-sm font-medium text-brand-primary hover:bg-brand-primary-container/50 rounded-xl transition-colors"
+            >
               {editing ? 'Cancelar' : 'Editar'}
-            </Button>
+            </button>
           )}
           {archivable && !ticket.archived && (
-            <Button size="xs" variant="secondary" color="rose" onClick={handleArchive}>
+            <button
+              onClick={handleArchive}
+              className="px-3 py-1.5 text-sm font-medium text-brand-error hover:bg-brand-error-container/30 rounded-xl transition-colors"
+            >
               Archivar
-            </Button>
+            </button>
           )}
           {archivable && ticket.archived && (
-            <Button size="xs" variant="secondary" onClick={handleUnarchive}>
+            <button
+              onClick={handleUnarchive}
+              className="px-3 py-1.5 text-sm font-medium text-brand-primary hover:bg-brand-primary-container/50 rounded-xl transition-colors"
+            >
               Desarchivar
-            </Button>
+            </button>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main column */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="lg:col-span-2 space-y-5">
           {editing ? (
             <TicketEditForm
               ticket={ticket}
@@ -110,12 +137,14 @@ export default function TicketDetailPage() {
               onConflict={() => setConflict(true)}
             />
           ) : (
-            <Card>
-              <Title className="text-sm font-medium text-gray-500 mb-2">Descripción</Title>
+            <div className="bg-brand-surface-container-lowest rounded-2xl p-6 shadow-air">
+              <p className="text-[10px] font-bold uppercase tracking-[0.07em] text-brand-on-surface-variant mb-3">
+                Descripción
+              </p>
               {ticket.description
-                ? <div className="prose prose-sm max-w-none text-gray-800">{ticket.description}</div>
-                : <Text className="text-gray-400 italic">Sin descripción.</Text>}
-            </Card>
+                ? <div className="prose prose-sm max-w-none text-brand-on-surface leading-relaxed">{ticket.description}</div>
+                : <p className="text-sm text-brand-outline italic">Sin descripción.</p>}
+            </div>
           )}
 
           {canTransit && !ticket.archived && (
@@ -131,42 +160,28 @@ export default function TicketDetailPage() {
 
         {/* Metadata sidebar */}
         <div className="space-y-4">
-          <Card>
-            <dl className="space-y-3 text-sm">
-              <div>
-                <dt className="text-gray-500 font-medium">Creador</dt>
-                <dd className="text-gray-800">{ticket.creatorName}</dd>
-              </div>
-              <div>
-                <dt className="text-gray-500 font-medium">Asignado a</dt>
-                <dd className="text-gray-800">{ticket.assignedToName ?? '—'}</dd>
-              </div>
-              {ticket.estimatedHours !== null && (
-                <div>
-                  <dt className="text-gray-500 font-medium">Horas estimadas</dt>
-                  <dd className="text-gray-800">{ticket.estimatedHours}h</dd>
+          <div className="bg-brand-surface-container-lowest rounded-2xl p-5 shadow-air">
+            <dl className="space-y-4 text-sm">
+              {[
+                { label: 'Creador',          value: ticket.creatorName },
+                { label: 'Asignado a',       value: ticket.assignedToName ?? '—' },
+                ticket.estimatedHours !== null && { label: 'Horas estimadas', value: `${ticket.estimatedHours}h` },
+                ticket.actualHours !== null   && { label: 'Horas reales',     value: `${ticket.actualHours}h` },
+                { label: 'Versión',          value: `v${ticket.version}` },
+                { label: 'Creado',           value: timeAgo(ticket.createdAt),   title: formatDateTime(ticket.createdAt) },
+                { label: 'Actualizado',      value: timeAgo(ticket.updatedAt),   title: formatDateTime(ticket.updatedAt) },
+              ].filter(Boolean).map((item: any) => (
+                <div key={item.label}>
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.07em] text-brand-on-surface-variant mb-0.5">
+                    {item.label}
+                  </dt>
+                  <dd className="text-brand-on-surface font-medium" title={item.title}>
+                    {item.value}
+                  </dd>
                 </div>
-              )}
-              {ticket.actualHours !== null && (
-                <div>
-                  <dt className="text-gray-500 font-medium">Horas reales</dt>
-                  <dd className="text-gray-800">{ticket.actualHours}h</dd>
-                </div>
-              )}
-              <div>
-                <dt className="text-gray-500 font-medium">Versión</dt>
-                <dd className="text-gray-800">v{ticket.version}</dd>
-              </div>
-              <div>
-                <dt className="text-gray-500 font-medium">Creado</dt>
-                <dd className="text-gray-800" title={formatDateTime(ticket.createdAt)}>{timeAgo(ticket.createdAt)}</dd>
-              </div>
-              <div>
-                <dt className="text-gray-500 font-medium">Actualizado</dt>
-                <dd className="text-gray-800" title={formatDateTime(ticket.updatedAt)}>{timeAgo(ticket.updatedAt)}</dd>
-              </div>
+              ))}
             </dl>
-          </Card>
+          </div>
         </div>
       </div>
     </div>
