@@ -1,0 +1,53 @@
+import { create } from 'zustand';
+import { User } from '../types/user.types';
+import { AuthTokenPayload } from '../types/auth.types';
+import { authApi } from '../api/auth.api';
+
+interface AuthState {
+  token: string | null;
+  user: User | null;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => void;
+  hydrate: () => void;
+}
+
+function decodeToken(token: string): AuthTokenPayload | null {
+  try {
+    const payload = token.split('.')[1];
+    return JSON.parse(atob(payload)) as AuthTokenPayload;
+  } catch {
+    return null;
+  }
+}
+
+function isTokenExpired(token: string): boolean {
+  const decoded = decodeToken(token);
+  if (!decoded) return true;
+  return decoded.exp * 1000 < Date.now();
+}
+
+export const useAuthStore = create<AuthState>((set) => ({
+  token: null,
+  user: null,
+
+  hydrate: () => {
+    const stored = localStorage.getItem('minijira_token');
+    if (stored && !isTokenExpired(stored)) {
+      // La info del usuario viene del login; si sólo hay token, redirige a relogin
+      set({ token: stored });
+    } else {
+      localStorage.removeItem('minijira_token');
+    }
+  },
+
+  login: async (email, password) => {
+    const { token, user } = await authApi.login({ email, password });
+    localStorage.setItem('minijira_token', token);
+    set({ token, user });
+  },
+
+  logout: () => {
+    localStorage.removeItem('minijira_token');
+    set({ token: null, user: null });
+  },
+}));

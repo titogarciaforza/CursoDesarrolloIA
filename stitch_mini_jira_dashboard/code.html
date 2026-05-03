@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-container": "#1b1b1b",
+                        "on-primary-fixed": "#1b1b1b",
+                        "secondary-fixed-dim": "#c5c7c8",
+                        "on-secondary-fixed-variant": "#454748",
+                        "on-primary-fixed-variant": "#474747",
+                        "surface": "#f9f9ff",
+                        "tertiary-fixed-dim": "#c6c6c6",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#626566",
+                        "surface-bright": "#f9f9ff",
+                        "tertiary-fixed": "#e2e2e2",
+                        "on-error": "#ffffff",
+                        "inverse-on-surface": "#ebf1ff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "surface-tint": "#5e5e5e",
+                        "secondary-fixed": "#e1e3e4",
+                        "on-secondary": "#ffffff",
+                        "secondary-container": "#e1e3e4",
+                        "on-surface": "#151c27",
+                        "on-primary-container": "#848484",
+                        "on-tertiary-fixed-variant": "#474747",
+                        "on-tertiary-container": "#848484",
+                        "surface-container": "#e7eefe",
+                        "on-background": "#151c27",
+                        "tertiary-container": "#1b1b1b",
+                        "surface-dim": "#d3daea",
+                        "on-primary": "#ffffff",
+                        "surface-variant": "#dce2f3",
+                        "primary": "#000000",
+                        "tertiary": "#000000",
+                        "surface-container-high": "#e2e8f8",
+                        "background": "#f9f9ff",
+                        "surface-container-highest": "#dce2f3",
+                        "on-surface-variant": "#4c4546",
+                        "outline-variant": "#cfc4c5",
+                        "secondary": "#5c5f60",
+                        "inverse-primary": "#c6c6c6",
+                        "inverse-surface": "#2a313d",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#c6c6c6",
+                        "on-tertiary-fixed": "#1b1b1b",
+                        "on-secondary-fixed": "#191c1d",
+                        "surface-container-low": "#f0f3ff",
+                        "primary-fixed": "#e2e2e2",
+                        "outline": "#7e7576"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "xl": "32px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "container-margin": "40px",
+                        "sm": "8px",
+                        "unit": "4px",
+                        "kanban-gutter": "20px"
+                    },
+                    "fontFamily": {
+                        "h2": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "h1": ["Inter"],
+                        "body-base": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "code": ["monospace"]
+                    },
+                    "fontSize": {
+                        "h2": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "body-sm": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "h1": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-base": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-caps": ["11px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "code": ["13px", {"lineHeight": "18px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .kanban-column { min-width: 320px; max-width: 320px; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-background antialiased flex overflow-hidden">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full flex flex-col p-4 gap-4 bg-zinc-50 dark:bg-zinc-900 h-screen w-64 border-r border-zinc-200 dark:border-zinc-800 font-sans text-sm font-medium z-50">
+<div class="flex flex-col gap-1 mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-black rounded-lg flex items-center justify-center">
+<img alt="Mini Jira Logo" data-alt="A minimalist high-contrast logo for a software project called Mini Jira, featuring bold white lettering on a solid black rounded square background. The design is sleek, professional, and reflects a modern Apple-inspired aesthetic with sharp edges and premium feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUSXAMXUxIyI2i-PeQjFUZO4tTO8lX2pFLgo1LsbXc0-oiF0snfqsnBwFaXiDYvAY22WgiSG_3rC3rmMXJeV4MBtZBMUiU22Lh2T50mmUa79RJp9p-GYcbJ7udJ2-zZE_N5asSTGfhy5-ITTSZlmvhg_jjIutUHkzriyrDvRB6OR1giCu3PIqmtdUfvMmnzuUysDn4BV_Kuk0ID1uZ6Huai3C-j95CQ_9seDb70nYFiZAZY72UDeMhChX1FzHfwkISVBKe-CxFz6Q"/>
+</div>
+<div>
+<h1 class="text-xl font-black text-black dark:text-white leading-none">Mini Jira</h1>
+<p class="text-[11px] text-zinc-500 font-medium">Product Team</p>
+</div>
+</div>
+</div>
+<button class="w-full bg-black text-white py-2.5 rounded-lg font-semibold flex items-center justify-center gap-2 mb-2 hover:bg-zinc-800 transition-all active:scale-[0.98]">
+<span class="material-symbols-outlined text-[20px]">add</span>
+            Create Ticket
+        </button>
+<nav class="flex flex-col gap-1 flex-1">
+<a class="flex items-center gap-3 px-3 py-2 bg-white dark:bg-zinc-800 text-black dark:text-white rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-zinc-800/50 rounded-lg transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_ind">assignment_ind</span>
+                My Tickets
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-zinc-800/50 rounded-lg transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+                Settings
+            </a>
+</nav>
+<div class="mt-auto border-t border-zinc-200 dark:border-zinc-800 pt-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-zinc-800/50 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="contact_support">contact_support</span>
+                Support
+            </a>
+<a class="flex items-center gap-3 px-3 py-2 text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-200/50 dark:hover:bg-zinc-800/50 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+                Archive
+            </a>
+</div>
+</aside>
+<div class="flex-1 ml-64 flex flex-col h-screen overflow-hidden">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center px-6 h-14 w-full bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 font-sans antialiased text-sm border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-40">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-[20px]">search</span>
+<input class="w-full bg-zinc-100 dark:bg-zinc-900 border-none rounded-lg pl-10 pr-4 py-1.5 focus:ring-1 focus:ring-black dark:focus:ring-white text-sm transition-all" placeholder="Buscar tickets, epics..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-full transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 rounded-full transition-colors cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
+</button>
+<div class="h-8 w-8 rounded-full overflow-hidden border border-zinc-200 dark:border-zinc-700 cursor-pointer">
+<img alt="User avatar" data-alt="A professional headshot of a software developer in a bright, modern studio setting with soft directional lighting. The person is smiling confidently, dressed in minimalist smart-casual attire. The background is a clean, neutral gray that complements the light-mode UI design, maintaining a premium and approachable professional vibe." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMNbDR5ijR-J13OsyeatR6ehRnlMe-8Pq-8O0q3a7x-pwCIeYjh9Dj6oFI6A-7YTXu80exYkFGdqv0-CQ0Ui0BH_NuymZfauwLl5UWEZ2x2Lg6UEScL7jBUwJtoCw05AMAMtTJUNyd9LSLnz2PzWrZ5mKBf0y6_24i8o08-66se3iX6KEU9XeTA6ShlAT6fR9iYMlm9j2-wGj6wMEjXMrPTNWLDPMw5g4PEzaXZSuB-PMvj62bJf2m64AnzccfEQj4OREhwjKRWYU"/>
+</div>
+</div>
+</header>
+<!-- Main Content (Kanban Board) -->
+<main class="flex-1 p-10 overflow-x-auto custom-scrollbar">
+<header class="mb-8">
+<div class="flex items-center gap-2 mb-1">
+<span class="text-zinc-500 font-medium">Proyectos /</span>
+<h2 class="text-h1 font-h1 text-on-background">Sprint 12: Core Infrastructure</h2>
+</div>
+<p class="text-zinc-500 font-body-base">Tablero de control para el seguimiento de tareas críticas del trimestre.</p>
+</header>
+<div class="flex gap-kanban-gutter items-start h-full pb-10">
+<!-- Por Hacer -->
+<div class="kanban-column flex flex-col gap-4">
+<div class="flex items-center justify-between px-2 mb-2">
+<div class="flex items-center gap-2">
+<h3 class="font-h2 text-body-base text-zinc-500 uppercase tracking-wider text-[11px] font-bold">Por Hacer</h3>
+<span class="bg-zinc-200 text-zinc-600 px-2 py-0.5 rounded-full text-[10px] font-bold">3</span>
+</div>
+<button class="text-zinc-400 hover:text-black transition-colors"><span class="material-symbols-outlined">more_horiz</span></button>
+</div>
+<!-- Ticket 1 -->
+<div class="bg-white border border-zinc-200 rounded-xl p-md shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-md transition-shadow cursor-pointer group relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-red-400"></div>
+<div class="flex justify-between items-start mb-2">
+<span class="bg-red-50 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">Urgent</span>
+<span class="text-zinc-400 text-[11px] font-medium">MJ-104</span>
+</div>
+<h4 class="font-h2 text-body-base text-zinc-900 mb-3 group-hover:text-black">Solucionar error de autenticación OAuth</h4>
+<div class="flex flex-wrap gap-1 mb-4">
+<span class="bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded text-[10px] font-medium">Bug</span>
+<span class="bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded text-[10px] font-medium">Security</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<img alt="Assignee" class="w-6 h-6 rounded-full border border-white" data-alt="Profile photo of a team member with a clean minimalist aesthetic, high-key lighting, and neutral soft color background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBl1ENslhJQS0sstm_DHiaDeUaUW2sbQmpeH0azvim70gh_sJYzSVmgWDJ1gFRQzRO8HhR18cZQYXVwNM5tOklU6Bycsdv6HJwPrJgkVFjMn2zmHxc7c8r3GyHIko4onABABUobmA9uKZgDX7p1Q89KTf0dhxbPNxSMwyeapu_m6tY_UlDl3F2w-F1KSU63pD74-x97dIMTDE70nsauOXqzd_f7x2_t6pB7BCFzrSHO8MQzvfZaGrNLrZvhZy5q0zylEtnsyE6fE0s"/>
+<span class="text-[11px] text-zinc-500 font-medium">4.5h</span>
+</div>
+<span class="material-symbols-outlined text-zinc-300 text-lg">chat_bubble_outline</span>
+</div>
+</div>
+<!-- Ticket 2 -->
+<div class="bg-white border border-zinc-200 rounded-xl p-md shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-md transition-shadow cursor-pointer group relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-zinc-300"></div>
+<div class="flex justify-between items-start mb-2">
+<span class="bg-zinc-100 text-zinc-600 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">Low</span>
+<span class="text-zinc-400 text-[11px] font-medium">MJ-109</span>
+</div>
+<h4 class="font-h2 text-body-base text-zinc-900 mb-3 group-hover:text-black">Actualizar documentación de API v2</h4>
+<div class="flex flex-wrap gap-1 mb-4">
+<span class="bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded text-[10px] font-medium">Docs</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<img alt="Assignee" class="w-6 h-6 rounded-full border border-white" data-alt="Minimalist avatar image for a project manager, featuring soft lighting, clean professional attire, and a modern bright aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9L9o79Bpz4zJs5ZwyvnCJ97vtX1TPTJl-AzzNZ1V5amNndoDo_tkrjX5prqIF2I8u6NmWvZa13l2ynKuKFUuPa04uTY3Rv2Ak1Ig7FWE8RrPbvvQpZjzXYQbnHS4vBxD5azd6KQ9aoEZsh74IqyBREzXgFJqpSadM8CcYiVDQ8w_rgvvyGYEOVFY-0qJSDgwNDk2XYHgz1CELEPuZ9JIPPwQr9O1DsUDrOx31q_cnJ9R1g9s6RTPk0QTUxJ8x2pdIw5UvidADx-Q"/>
+<span class="text-[11px] text-zinc-500 font-medium">2h</span>
+</div>
+<span class="material-symbols-outlined text-zinc-300 text-lg">attach_file</span>
+</div>
+</div>
+</div>
+<!-- En Progreso -->
+<div class="kanban-column flex flex-col gap-4">
+<div class="flex items-center justify-between px-2 mb-2">
+<div class="flex items-center gap-2">
+<h3 class="font-h2 text-body-base text-zinc-500 uppercase tracking-wider text-[11px] font-bold">En Progreso</h3>
+<span class="bg-zinc-200 text-zinc-600 px-2 py-0.5 rounded-full text-[10px] font-bold">2</span>
+</div>
+<button class="text-zinc-400 hover:text-black transition-colors"><span class="material-symbols-outlined">more_horiz</span></button>
+</div>
+<!-- Ticket 3 -->
+<div class="bg-white border border-zinc-200 rounded-xl p-md shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-md transition-shadow cursor-pointer group relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-orange-400"></div>
+<div class="flex justify-between items-start mb-2">
+<span class="bg-orange-50 text-orange-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">High</span>
+<span class="text-zinc-400 text-[11px] font-medium">MJ-102</span>
+</div>
+<h4 class="font-h2 text-body-base text-zinc-900 mb-3 group-hover:text-black">Refactorización de Sidebar Navigation</h4>
+<div class="flex flex-wrap gap-1 mb-4">
+<span class="bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded text-[10px] font-medium">Feature</span>
+<span class="bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded text-[10px] font-medium">UI/UX</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<img alt="Assignee" class="w-6 h-6 rounded-full border border-white" data-alt="Portrait of a female UI designer in a modern, brightly lit office space. The image follows a high-key lighting style with soft shadows and a focused, professional expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGU-M61zBOsuMu8OoFIVRQrSaL2HmpvEJZwiy_eQLx5S8VpMnTK-WOTNO5g9AloJF1RWcHZE3Q0lfX7alrU5HdTu_4JqVgN75OXy8Y-dPAO89ET7l2gZ65Apjxt_3K8tZMqNkno86jkIlQ_egWALSczJ4heH2FhmyG4gvzfqJbOi8HGz-3y59eHda39i8PTgRInvhStN-8CYIBU9LO7nDvIeE8oTjZgZThbPbsviVYop-qpXyvLL57yX8owbhdiionIeVB6kjoKdE"/>
+<span class="text-[11px] text-zinc-500 font-medium">8h</span>
+</div>
+<div class="flex items-center gap-2 text-zinc-300">
+<span class="material-symbols-outlined text-[16px]">task_alt</span>
+<span class="text-[10px]">4/10</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Review -->
+<div class="kanban-column flex flex-col gap-4">
+<div class="flex items-center justify-between px-2 mb-2">
+<div class="flex items-center gap-2">
+<h3 class="font-h2 text-body-base text-zinc-500 uppercase tracking-wider text-[11px] font-bold">Review</h3>
+<span class="bg-zinc-200 text-zinc-600 px-2 py-0.5 rounded-full text-[10px] font-bold">1</span>
+</div>
+<button class="text-zinc-400 hover:text-black transition-colors"><span class="material-symbols-outlined">more_horiz</span></button>
+</div>
+<!-- Ticket 4 -->
+<div class="bg-white border border-zinc-200 rounded-xl p-md shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-md transition-shadow cursor-pointer group relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-400"></div>
+<div class="flex justify-between items-start mb-2">
+<span class="bg-blue-50 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">Medium</span>
+<span class="text-zinc-400 text-[11px] font-medium">MJ-98</span>
+</div>
+<h4 class="font-h2 text-body-base text-zinc-900 mb-3 group-hover:text-black">Implementación de Dark Mode</h4>
+<div class="flex flex-wrap gap-1 mb-4">
+<span class="bg-zinc-100 text-zinc-600 px-2 py-0.5 rounded text-[10px] font-medium">Core</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<img alt="Assignee" class="w-6 h-6 rounded-full border border-white" data-alt="A tech-savvy developer portrait with a clean, high-resolution aesthetic, soft professional lighting, and neutral backdrop matching a minimalist interface design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgB7twWgejTsYnvlHcJjYFyv0aljHGfEIyr7SOxXtoMGMlVos9Ierc3Ggntfg64RaQrBahh6YR-Ztb5xLB354SrnvOaVMxAHmQjgJLgiSNQg-PmTidjy3dzdoRV_sbbJEAQVqFJ_kbfvbTcO74skM6lf1ZZuX9FLd1Gb1sTtlN74cn0AYtYOH0ccQxD_bEPUGS--wcpG_xCyg_AXKhs1bxojwnLXeNx8DLgGF8-WSGR3c6LTf1WWiyt40cRrZWk43QZrjcIdk8_oc"/>
+<span class="text-[11px] text-zinc-500 font-medium">12h</span>
+</div>
+<span class="material-symbols-outlined text-zinc-300 text-lg">visibility</span>
+</div>
+</div>
+</div>
+<!-- Listo -->
+<div class="kanban-column flex flex-col gap-4">
+<div class="flex items-center justify-between px-2 mb-2">
+<div class="flex items-center gap-2">
+<h3 class="font-h2 text-body-base text-zinc-500 uppercase tracking-wider text-[11px] font-bold">Listo</h3>
+<span class="bg-zinc-200 text-zinc-600 px-2 py-0.5 rounded-full text-[10px] font-bold">2</span>
+</div>
+<button class="text-zinc-400 hover:text-black transition-colors"><span class="material-symbols-outlined">more_horiz</span></button>
+</div>
+<!-- Ticket 5 -->
+<div class="bg-white/60 border border-zinc-100 rounded-xl p-md shadow-sm opacity-75 grayscale-[0.5] group relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-green-400"></div>
+<div class="flex justify-between items-start mb-2">
+<span class="bg-green-50 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wide">Low</span>
+<span class="text-zinc-400 text-[11px] font-medium">MJ-85</span>
+</div>
+<h4 class="font-h2 text-body-base text-zinc-500 mb-3 line-through">Optimización de carga de imágenes</h4>
+<div class="flex flex-wrap gap-1 mb-4">
+<span class="bg-zinc-100 text-zinc-400 px-2 py-0.5 rounded text-[10px] font-medium">Performance</span>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<img alt="Assignee" class="w-6 h-6 rounded-full border border-white opacity-50" data-alt="A calm and focused software engineer working in a modern minimalist space with soft natural lighting and high-end aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAW3r5O_-cMLRsepdV0xtLxuNwg6MOqQpfvO2Sy54lJjFqVVvLYyId51IKhvF722bRIghU1rPZT8EYsfEWedCZYnlu00X0NMI4sgcl51cMEIJ1YSr77Mcs7eAFkBaUkJpBdllZk-5_hH9Mn9AJUD5vvThRHRkr-6tZoaA5pN6zFFCDhVBwC5EBwsjEnJBGhIjqAkEaIRgnN_jLXOSJopxj1fOkDpN75D-PnMs7QnJfMTdIB5bOnJZy1h3UDHR-nK0MjlHUVY2QMCqU"/>
+<span class="text-[11px] text-zinc-400 font-medium">3h</span>
+</div>
+<span class="material-symbols-outlined text-green-500 text-[20px]">check_circle</span>
+</div>
+</div>
+<button class="w-full py-4 border-2 border-dashed border-zinc-200 rounded-xl text-zinc-400 hover:border-zinc-400 hover:text-zinc-600 transition-all flex flex-col items-center justify-center gap-2 group">
+<span class="material-symbols-outlined text-zinc-300 group-hover:text-zinc-500">add_circle</span>
+<span class="text-[12px] font-medium">Añadir ticket</span>
+</button>
+</div>
+</div>
+</main>
+</div>
+</body></html>
