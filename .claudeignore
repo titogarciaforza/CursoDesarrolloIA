@@ -1,0 +1,15 @@
+# Archivos sensibles
+.env
+.env.local
+.env.*.local
+
+# Dependencias
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Base de datos local
+*.db
+*.sqlite

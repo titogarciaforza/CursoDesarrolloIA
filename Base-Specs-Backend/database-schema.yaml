@@ -1,0 +1,303 @@
+# Mini Jira — Database Schema
+# ORM: Drizzle ORM
+# Database: SQLite (development)
+# Convention: snake_case columns, UUID primary keys
+
+version: "1.0"
+database: sqlite
+
+tables:
+
+  # ---------------------------------------------------------------------------
+  # users
+  # ---------------------------------------------------------------------------
+  users:
+    description: >
+      Registered users of the application.
+      Soft-deleted via deactivated_at (null = active).
+    columns:
+      id:
+        type: text
+        primaryKey: true
+        default: "uuid()"
+        notNull: true
+        description: "UUID v4, auto-generated"
+
+      name:
+        type: text
+        notNull: true
+        description: "Display name"
+
+      email:
+        type: text
+        notNull: true
+        unique: true
+        description: "Login email, must be unique"
+
+      password_hash:
+        type: text
+        notNull: true
+        description: "bcrypt hash (min 10 rounds). Never returned in API responses."
+
+      role:
+        type: text
+        notNull: true
+        default: "'normal'"
+        check: "role IN ('normal', 'admin')"
+        description: "User role. Only 'normal' and 'admin' are valid values."
+
+      deactivated_at:
+        type: integer
+        notNull: false
+        default: null
+        description: >
+          Unix timestamp (ms). Null = active user.
+          Set by admin via PATCH /api/v1/users/:id/deactivate.
+          Cleared by PATCH /api/v1/users/:id/activate.
+
+      created_at:
+        type: integer
+        notNull: true
+        default: "(unixepoch('now') * 1000)"
+        description: "Creation timestamp in Unix ms"
+
+      updated_at:
+        type: integer
+        notNull: true
+        default: "(unixepoch('now') * 1000)"
+        description: "Last update timestamp in Unix ms. Must be updated on every write."
+
+    indexes:
+      - name: users_email_idx
+        columns: [email]
+        unique: true
+
+  # ---------------------------------------------------------------------------
+  # tickets
+  # ---------------------------------------------------------------------------
+  tickets:
+    description: >
+      Work items (tasks, bugs, features) managed on the Kanban board.
+      Soft-deleted via archived_at (null = active).
+      Optimistic concurrency via the version field.
+    columns:
+      id:
+        type: text
+        primaryKey: true
+        default: "uuid()"
+        notNull: true
+        description: "UUID v4, auto-generated"
+
+      title:
+        type: text
+        notNull: true
+        check: "length(title) <= 120"
+        description: "Short summary. Max 120 characters."
+
+      description:
+        type: text
+        notNull: false
+        default: null
+        check: "description IS NULL OR length(description) <= 5000"
+        description: "Full detail. Max 5000 characters. Optional."
+
+      state:
+        type: text
+        notNull: true
+        default: "'Por Hacer'"
+        check: "state IN ('Por Hacer', 'En Progreso', 'Review', 'Bloqueado', 'Listo')"
+        description: >
+          Current Kanban state. Allowed transitions are enforced in application layer
+          (stateMachine.ts), not at DB level.
+          Terminal state: 'Listo' (no transitions out).
+
+      priority:
+        type: text
+        notNull: true
+        default: "'Medium'"
+        check: "priority IN ('Low', 'Medium', 'High', 'Urgent')"
+        description: "Ticket urgency level."
+
+      label:
+        type: text
+        notNull: true
+        check: "label IN ('Bug', 'Feature', 'Improvement', 'Documentation')"
+        description: "Ticket category tag."
+
+      version:
+        type: integer
+        notNull: true
+        default: 1
+        description: >
+          Optimistic concurrency counter. Starts at 1.
+          Incremented by 1 on every successful PUT /api/v1/tickets/:id.
+          If request.version < stored.version → HTTP 409 Conflict.
+
+      creator_id:
+        type: text
+        notNull: true
+        references:
+          table: users
+          column: id
+          onDelete: RESTRICT
+        description: "FK to users.id. The user who created the ticket."
+
+      archived_at:
+        type: integer
+        notNull: false
+        default: null
+        description: >
+          Unix timestamp (ms). Null = active ticket.
+          Set by admin via PATCH /api/v1/tickets/:id/archive.
+          Cleared by PATCH /api/v1/tickets/:id/restore.
+          Archived tickets are excluded from GET /api/v1/tickets
+          but returned by GET /api/v1/tickets/archived (admin only).
+
+      created_at:
+        type: integer
+        notNull: true
+        default: "(unixepoch('now') * 1000)"
+        description: "Creation timestamp in Unix ms"
+
+      updated_at:
+        type: integer
+        notNull: true
+        default: "(unixepoch('now') * 1000)"
+        description: "Last update timestamp in Unix ms. Must be updated on every write."
+
+    indexes:
+      - name: tickets_state_idx
+        columns: [state]
+        description: "Speeds up GET /api/v1/tickets?state=..."
+
+      - name: tickets_priority_idx
+        columns: [priority]
+        description: "Speeds up GET /api/v1/tickets?priority=..."
+
+      - name: tickets_label_idx
+        columns: [label]
+        description: "Speeds up GET /api/v1/tickets?label=..."
+
+      - name: tickets_creator_idx
+        columns: [creator_id]
+        description: "Speeds up joins and ownership checks"
+
+      - name: tickets_archived_at_idx
+        columns: [archived_at]
+        description: "Speeds up filtering active vs archived tickets"
+
+  # ---------------------------------------------------------------------------
+  # saved_filters
+  # ---------------------------------------------------------------------------
+  saved_filters:
+    description: >
+      Named filter presets saved per user. Each filter encodes a combination
+      of state, priority, label and/or full-text search criteria as JSON.
+    columns:
+      id:
+        type: text
+        primaryKey: true
+        default: "uuid()"
+        notNull: true
+        description: "UUID v4, auto-generated"
+
+      user_id:
+        type: text
+        notNull: true
+        references:
+          table: users
+          column: id
+          onDelete: CASCADE
+        description: "FK to users.id. The filter is private to this user."
+
+      name:
+        type: text
+        notNull: true
+        description: "Human-readable label shown in the SavedFiltersList UI component."
+
+      filter_config:
+        type: text
+        notNull: true
+        description: >
+          JSON string. Schema:
+          {
+            "state":    "Por Hacer | En Progreso | Review | Bloqueado | Listo" (optional),
+            "priority": "Low | Medium | High | Urgent" (optional),
+            "label":    "Bug | Feature | Improvement | Documentation" (optional),
+            "search":   "string" (optional, full-text search term)
+          }
+          All keys are optional; an empty object {} is valid (matches all tickets).
+
+      created_at:
+        type: integer
+        notNull: true
+        default: "(unixepoch('now') * 1000)"
+        description: "Creation timestamp in Unix ms"
+
+      updated_at:
+        type: integer
+        notNull: true
+        default: "(unixepoch('now') * 1000)"
+        description: "Last update timestamp in Unix ms"
+
+    indexes:
+      - name: saved_filters_user_id_idx
+        columns: [user_id]
+        description: "Speeds up GET /api/v1/filters (scoped to authenticated user)"
+
+# ---------------------------------------------------------------------------
+# Entity Relationships Summary
+# ---------------------------------------------------------------------------
+relationships:
+  - from: tickets
+    column: creator_id
+    to: users
+    column_ref: id
+    type: many-to-one
+    label: "A ticket is created by one user. A user can create many tickets."
+    onDelete: RESTRICT
+
+  - from: saved_filters
+    column: user_id
+    to: users
+    column_ref: id
+    type: many-to-one
+    label: "A saved filter belongs to one user. A user can have many saved filters."
+    onDelete: CASCADE
+
+# ---------------------------------------------------------------------------
+# Notes
+# ---------------------------------------------------------------------------
+notes:
+  timestamps: >
+    All timestamps are stored as INTEGER (Unix ms) for SQLite compatibility
+    with Drizzle's sql`(unixepoch('now') * 1000)` default.
+    The application layer converts them to ISO-8601 strings before sending
+    to the client.
+
+  uuids: >
+    SQLite does not have a native UUID type. UUIDs are stored as TEXT.
+    Generation is handled in the application layer (crypto.randomUUID())
+    or via a Drizzle $defaultFn.
+
+  soft_deletes: >
+    Both users (deactivated_at) and tickets (archived_at) use soft-delete.
+    All queries targeting active records must include a WHERE ... IS NULL
+    condition on the respective soft-delete column.
+
+  state_machine: >
+    The ticket state transition rules are enforced in the service layer
+    (src/lib/stateMachine.ts), not via database constraints.
+    This keeps the DB schema simple and centralizes business logic.
+
+  concurrency: >
+    Optimistic concurrency on tickets uses the 'version' integer column.
+    The check version < stored.version → 409 is enforced in ticketService.ts.
+    The DB only stores the current version; history is not tracked.
+
+  out_of_scope: >
+    The following features are intentionally absent from this schema:
+    - Comments table (deferred to a future version)
+    - Assignee field on tickets (deferred)
+    - Password reset tokens table (deferred)
+    - Audit log / history table (deferred)
