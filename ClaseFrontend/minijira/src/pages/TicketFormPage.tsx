@@ -1,39 +1,40 @@
 import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { toast } from 'sonner';
-import { Button, Card, TextInput, Select, SelectItem, MultiSelect, MultiSelectItem, NumberInput, Title } from '@tremor/react';
+import { Button, Card, TextInput, Select, SelectItem, Title } from '@tremor/react';
 import { useTicketsStore } from '../store/tickets.store';
-import { usersApi } from '../api/users.api';
-import { useEffect, useState } from 'react';
-import { User } from '../types/user.types';
-import { ticketSchema, TicketFormValues } from '../schemas/ticket.schema';
 import { CharCounter } from '../components/shared/CharCounter';
 import { MarkdownEditor } from '../components/shared/MarkdownEditor';
 
 const PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'] as const;
-const TAGS = ['Bug', 'Feature', 'Improvement', 'Documentation'] as const;
+const LABELS     = ['Bug', 'Feature', 'Improvement', 'Documentation'] as const;
+
+const formSchema = z.object({
+  title:       z.string().min(1, 'El título es obligatorio').max(120, 'Máximo 120 caracteres'),
+  description: z.string().min(1, 'La descripción es obligatoria').max(5000, 'Máximo 5000 caracteres'),
+  priority:    z.enum(PRIORITIES),
+  label:       z.enum(LABELS),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 export default function TicketFormPage() {
   const createTicket = useTicketsStore((s) => s.createTicket);
   const navigate     = useNavigate();
-  const [users, setUsers] = useState<User[]>([]);
 
-  useEffect(() => {
-    usersApi.list(true).then(setUsers).catch(() => {});
-  }, []);
-
-  const { register, handleSubmit, control, watch, formState: { errors, isSubmitting } } = useForm<TicketFormValues>({
-    resolver: zodResolver(ticketSchema),
-    defaultValues: { tags: [], assignedTo: null, estimatedHours: null, actualHours: null },
+  const { register, handleSubmit, control, watch, formState: { errors, isSubmitting } } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { priority: 'Medium', label: 'Feature' },
   });
 
   const titleValue = watch('title', '');
   const descValue  = watch('description', '');
 
-  const onSubmit = async (data: TicketFormValues) => {
+  const onSubmit = async (data: FormValues) => {
     try {
-      const ticket = await createTicket({ ...data });
+      const ticket = await createTicket({ ...data, tags: [data.label] });
       toast.success('Ticket creado correctamente');
       navigate(`/tickets/${ticket.id}`);
     } catch {
@@ -76,7 +77,7 @@ export default function TicketFormPage() {
             <div className="flex justify-end mt-1"><CharCounter current={descValue?.length ?? 0} max={5000} /></div>
           </div>
 
-          {/* Priority + Tags row */}
+          {/* Priority + Label row */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Prioridad *</label>
@@ -93,68 +94,17 @@ export default function TicketFormPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Etiquetas *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Etiqueta *</label>
               <Controller
-                name="tags"
+                name="label"
                 control={control}
                 render={({ field }) => (
-                  <MultiSelect value={field.value} onValueChange={field.onChange}>
-                    {TAGS.map((t) => <MultiSelectItem key={t} value={t}>{t}</MultiSelectItem>)}
-                  </MultiSelect>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    {LABELS.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+                  </Select>
                 )}
               />
-              {errors.tags && <p className="text-xs text-red-500 mt-1">{errors.tags.message}</p>}
-            </div>
-          </div>
-
-          {/* Assignee */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Asignado a</label>
-            <Controller
-              name="assignedTo"
-              control={control}
-              render={({ field }) => (
-                <Select value={field.value?.toString() ?? ''} onValueChange={(v) => field.onChange(v ? Number(v) : null)}>
-                  <SelectItem value="">Sin asignar</SelectItem>
-                  {users.map((u) => <SelectItem key={u.id} value={u.id.toString()}>{u.name}</SelectItem>)}
-                </Select>
-              )}
-            />
-          </div>
-
-          {/* Hours */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Horas estimadas</label>
-              <Controller
-                name="estimatedHours"
-                control={control}
-                render={({ field }) => (
-                  <NumberInput
-                    value={field.value ?? undefined}
-                    onValueChange={(v) => field.onChange(v ?? null)}
-                    placeholder="0"
-                    min={0}
-                    step={0.5}
-                  />
-                )}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Horas reales</label>
-              <Controller
-                name="actualHours"
-                control={control}
-                render={({ field }) => (
-                  <NumberInput
-                    value={field.value ?? undefined}
-                    onValueChange={(v) => field.onChange(v ?? null)}
-                    placeholder="0"
-                    min={0}
-                    step={0.5}
-                  />
-                )}
-              />
+              {errors.label && <p className="text-xs text-red-500 mt-1">{errors.label.message}</p>}
             </div>
           </div>
 

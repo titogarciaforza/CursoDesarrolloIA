@@ -8,6 +8,6 @@ export const filtersApi = {
   save: (name: string, filterConfig: FilterConfig) =>
     axiosInstance.post<SavedFilter>('/filters', { name, filterConfig }).then((r) => r.data),
 
-  remove: (id: number) =>
+  remove: (id: string) =>
     axiosInstance.delete(`/filters/${id}`).then((r) => r.data),
 };

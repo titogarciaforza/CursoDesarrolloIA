@@ -2,7 +2,7 @@ import { useOptimistic, useCallback } from 'react';
 import type { Ticket, TicketState } from '../types/ticket.types';
 
 interface OptimisticMove {
-  ticketId: number;
+  ticketId: string;
   newState: TicketState;
 }
 
@@ -27,7 +27,7 @@ export function useKanbanOptimistic(tickets: Ticket[]) {
   );
 
   const applyOptimisticMove = useCallback(
-    (ticketId: number, newState: TicketState) => {
+    (ticketId: string, newState: TicketState) => {
       addOptimistic({ ticketId, newState });
     },
     [addOptimistic],

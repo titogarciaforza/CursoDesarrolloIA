@@ -110,9 +110,9 @@ export function TicketEditForm({ ticket, onSaved, onConflict }: TicketEditFormPr
             name="assignedTo"
             control={control}
             render={({ field }) => (
-              <Select value={field.value?.toString() ?? ''} onValueChange={(v) => field.onChange(v ? Number(v) : null)}>
+              <Select value={field.value ?? ''} onValueChange={(v) => field.onChange(v || null)}>
                 <SelectItem value="">Sin asignar</SelectItem>
-                {users.map((u) => <SelectItem key={u.id} value={u.id.toString()}>{u.name}</SelectItem>)}
+                {users.map((u) => <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>)}
               </Select>
             )}
           />

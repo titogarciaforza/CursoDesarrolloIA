@@ -8,7 +8,7 @@ import { CommentComposer } from './CommentComposer';
 import { EmptyState } from '../shared/EmptyState';
 
 interface CommentsSectionProps {
-  ticketId: number;
+  ticketId: string;
 }
 
 export function CommentsSection({ ticketId }: CommentsSectionProps) {

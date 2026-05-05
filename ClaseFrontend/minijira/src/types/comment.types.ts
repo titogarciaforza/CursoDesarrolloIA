@@ -1,11 +1,11 @@
 export interface Comment {
-  id: number;
-  ticketId: number;
-  author: number;
+  id:         string;
+  ticketId:   string;
+  author:     string;
   authorName: string;
-  content: string;
-  mentions: number[];
-  createdAt: string;
+  content:    string;
+  mentions:   string[];
+  createdAt:  string;
 }
 
 export interface CreateCommentPayload {

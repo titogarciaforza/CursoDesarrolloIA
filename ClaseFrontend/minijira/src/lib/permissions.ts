@@ -3,12 +3,12 @@ import { Ticket } from '../types/ticket.types';
 
 export function canEditTicket(user: User, ticket: Ticket): boolean {
   if (user.role === 'admin') return true;
-  return ticket.creator === user.id;
+  return ticket.creatorId === user.id;
 }
 
 export function canChangeState(user: User, ticket: Ticket): boolean {
   if (user.role === 'admin') return true;
-  return ticket.creator === user.id;
+  return ticket.creatorId === user.id;
 }
 
 export function canArchiveTicket(user: User): boolean {
@@ -17,7 +17,7 @@ export function canArchiveTicket(user: User): boolean {
 
 export function canEditAssignee(user: User, ticket: Ticket): boolean {
   if (user.role === 'admin') return true;
-  return ticket.creator === user.id;
+  return ticket.creatorId === user.id;
 }
 
 export function isAdmin(role: UserRole): boolean {

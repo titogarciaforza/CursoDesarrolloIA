@@ -7,7 +7,7 @@ import { Comment } from '../../types/comment.types';
 import { usersApi } from '../../api/users.api';
 
 interface CommentComposerProps {
-  ticketId: number;
+  ticketId: string;
   onCreated: (comment: Comment) => void;
 }
 

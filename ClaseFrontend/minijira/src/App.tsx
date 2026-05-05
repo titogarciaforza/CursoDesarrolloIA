@@ -11,6 +11,8 @@ import TicketDetailPage from './pages/TicketDetailPage'
 import DashboardPage from './pages/DashboardPage'
 import AdminUsersPage from './pages/AdminUsersPage'
 
+import RegisterPage from './pages/RegisterPage'
+
 export default function App() {
   const hydrate = useAuthStore((s) => s.hydrate)
 
@@ -20,7 +22,8 @@ export default function App() {
     <ErrorBoundary>
       <Routes>
         {/* Public */}
-        <Route path='/login' element={<LoginPage />} />
+        <Route path='/login'    element={<LoginPage />} />
+        <Route path='/register' element={<RegisterPage />} />
 
         {/* Protected */}
         <Route element={<AuthGuard />}>

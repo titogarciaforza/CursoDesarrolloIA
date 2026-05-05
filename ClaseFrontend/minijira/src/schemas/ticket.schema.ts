@@ -13,9 +13,9 @@ export const ticketSchema = z.object({
   tags: z
     .array(z.enum(['Bug', 'Feature', 'Improvement', 'Documentation']))
     .min(1, 'Selecciona al menos una etiqueta'),
-  assignedTo: z.number().nullable(),
+  assignedTo:     z.string().nullable(),
   estimatedHours: z.number().positive('Debe ser positivo').nullable(),
-  actualHours: z.number().positive('Debe ser positivo').nullable(),
+  actualHours:    z.number().positive('Debe ser positivo').nullable(),
 });
 
 export type TicketFormValues = z.infer<typeof ticketSchema>;

@@ -52,23 +52,23 @@ export function KanbanBoard() {
 
   const announcements: Announcements = {
     onDragStart({ active }: { active: Active }) {
-      const t = tickets.find((t) => t.id === Number(active.id));
+      const t = tickets.find((t) => t.id === String(active.id));
       return t ? `Tomando ticket "${t.title}"` : 'Tomando elemento';
     },
     onDragOver({ active, over }: { active: Active; over: Over | null }) {
-      const t = tickets.find((t) => t.id === Number(active.id));
+      const t = tickets.find((t) => t.id === String(active.id));
       return over
         ? `Moviendo "${t?.title ?? active.id}" sobre columna ${over.id}`
         : undefined;
     },
     onDragEnd({ active, over }: { active: Active; over: Over | null }) {
-      const t = tickets.find((t) => t.id === Number(active.id));
+      const t = tickets.find((t) => t.id === String(active.id));
       return over
         ? `"${t?.title ?? active.id}" soltado en columna ${over.id}`
         : `"${t?.title ?? active.id}" cancelado`;
     },
     onDragCancel({ active }: { active: Active }) {
-      const t = tickets.find((t) => t.id === Number(active.id));
+      const t = tickets.find((t) => t.id === String(active.id));
       return `Drag cancelado para "${t?.title ?? active.id}"`;
     },
   };
@@ -77,14 +77,14 @@ export function KanbanBoard() {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
-    const ticketId = Number(active.id);
+    const ticketId = String(active.id);
     const newState = over.id as TicketState;
     // Leer del store confirmado para validar, no del estado optimista
     const ticket   = tickets.find((t) => t.id === ticketId);
     if (!ticket) return;
 
     // Verificar permiso: solo admin o creador pueden mover el ticket
-    if (user?.role !== 'admin' && ticket.creator !== user?.id) {
+    if (user?.role !== 'admin' && ticket.creatorId !== user?.id) {
       toast.error('No tienes permiso para mover este ticket');
       return;
     }

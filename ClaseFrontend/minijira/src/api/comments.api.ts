@@ -2,9 +2,9 @@ import axiosInstance from './axiosInstance';
 import { Comment, CreateCommentPayload } from '../types/comment.types';
 
 export const commentsApi = {
-  list: (ticketId: number) =>
+  list: (ticketId: string) =>
     axiosInstance.get<Comment[]>(`/tickets/${ticketId}/comments`).then((r) => r.data),
 
-  create: (ticketId: number, payload: CreateCommentPayload) =>
+  create: (ticketId: string, payload: CreateCommentPayload) =>
     axiosInstance.post<Comment>(`/tickets/${ticketId}/comments`, payload).then((r) => r.data),
 };

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ticketsApi } from '../api/tickets.api';
 import { Ticket } from '../types/ticket.types';
 import { useAuthStore } from '../store/auth.store';
 import { useTicketsStore } from '../store/tickets.store';
@@ -14,10 +13,10 @@ import { TicketEditForm } from '../components/tickets/TicketEditForm';
 import { formatDateTime, timeAgo } from '../lib/dateUtils';
 
 export default function TicketDetailPage() {
-  const { id }           = useParams<{ id: string }>();
-  const ticketId         = Number(id);
-  const navigate         = useNavigate();
+  const { id }  = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const user             = useAuthStore((s) => s.user);
+  const getTicket        = useTicketsStore((s) => s.getTicket);
   const archiveTicket    = useTicketsStore((s) => s.archiveTicket);
   const unarchiveTicket  = useTicketsStore((s) => s.unarchiveTicket);
 
@@ -29,7 +28,7 @@ export default function TicketDetailPage() {
   const load = async () => {
     try {
       setLoading(true);
-      const t = await ticketsApi.get(ticketId);
+      const t = await getTicket(id!);
       setTicket(t);
       setConflict(false);
     } catch {
@@ -39,7 +38,7 @@ export default function TicketDetailPage() {
     }
   };
 
-  useEffect(() => { load(); }, [ticketId]);
+  useEffect(() => { load(); }, [id]);
 
   if (loading) return (
     <div className="flex items-center justify-center h-64">

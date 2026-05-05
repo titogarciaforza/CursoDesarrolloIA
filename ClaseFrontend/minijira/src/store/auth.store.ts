@@ -32,12 +32,19 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   hydrate: () => {
     const stored = localStorage.getItem('minijira_token');
-    if (stored && !isTokenExpired(stored)) {
-      // La info del usuario viene del login; si sólo hay token, redirige a relogin
-      set({ token: stored });
-    } else {
+    if (!stored || isTokenExpired(stored)) {
       localStorage.removeItem('minijira_token');
+      return;
     }
+    // Restore token immediately so axios interceptor sends it on the /me call
+    set({ token: stored });
+    authApi.me()
+      .then((user) => set({ user }))
+      .catch(() => {
+        // Token is invalid or user deactivated — force re-login
+        localStorage.removeItem('minijira_token');
+        set({ token: null, user: null });
+      });
   },
 
   login: async (email, password) => {

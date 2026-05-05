@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 import { SavedFilter, FilterConfig } from '../types/filter.types';
-import { filtersApi } from '../api/filters.api';
+import { listFilters, saveFilter, deleteFilter } from '../lib/api';
 
 interface FiltersState {
   savedFilters: SavedFilter[];
-  activeFilterId: number | null;
+  activeFilterId: string | null;
   fetchSavedFilters: () => Promise<void>;
   saveFilter: (name: string, config: FilterConfig) => Promise<void>;
-  deleteFilter: (id: number) => Promise<void>;
-  setActiveFilterId: (id: number | null) => void;
+  deleteFilter: (id: string) => Promise<void>;
+  setActiveFilterId: (id: string | null) => void;
 }
 
 export const useFiltersStore = create<FiltersState>((set) => ({
@@ -16,17 +16,17 @@ export const useFiltersStore = create<FiltersState>((set) => ({
   activeFilterId: null,
 
   fetchSavedFilters: async () => {
-    const filters = await filtersApi.list();
+    const filters = await listFilters();
     set({ savedFilters: filters });
   },
 
   saveFilter: async (name, config) => {
-    const saved = await filtersApi.save(name, config);
+    const saved = await saveFilter(name, config);
     set((s) => ({ savedFilters: [...s.savedFilters, saved] }));
   },
 
   deleteFilter: async (id) => {
-    await filtersApi.remove(id);
+    await deleteFilter(id);
     set((s) => ({ savedFilters: s.savedFilters.filter((f) => f.id !== id) }));
   },
 

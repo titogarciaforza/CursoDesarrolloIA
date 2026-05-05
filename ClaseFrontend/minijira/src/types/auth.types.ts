@@ -1,18 +1,19 @@
 import { UserRole } from './user.types';
 
+/** Payload del JWT emitido por el backend (alineado con api-contract.md). */
 export interface AuthTokenPayload {
-  userId: number;
+  sub:   string;   // userId UUID
   email: string;
-  role: UserRole;
-  exp: number;
+  role:  UserRole;
+  exp:   number;
 }
 
 export interface LoginPayload {
-  email: string;
+  email:    string;
   password: string;
 }
 
 export interface LoginResponse {
   token: string;
-  user: import('./user.types').User;
+  user:  import('./user.types').User;
 }

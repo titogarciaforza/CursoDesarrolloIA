@@ -16,7 +16,7 @@ export function setupMocks() {
   const mock = new MockAdapter(axiosInstance, { delayResponse: 300 });
 
   let tickets: Ticket[]           = structuredClone(MOCK_TICKETS);
-  let comments                    = structuredClone(MOCK_COMMENTS) as Record<number, Comment[]>;
+  let comments                    = structuredClone(MOCK_COMMENTS) as Record<string, Comment[]>;
   let savedFilters: SavedFilter[] = structuredClone(MOCK_SAVED_FILTERS);
   let users                       = structuredClone(MOCK_USERS);
   let commentIdSeq = 100;
@@ -25,6 +25,7 @@ export function setupMocks() {
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   mock.onPost('/auth/login').reply(200, { token: MOCK_TOKEN, user: MOCK_ADMIN });
+  mock.onGet('/auth/me').reply(200, MOCK_ADMIN);
 
   // ── Tickets ───────────────────────────────────────────────────────────────
   mock.onGet('/tickets').reply((config) => {
@@ -39,8 +40,8 @@ export function setupMocks() {
     return [200, { data: result.slice(start, start + limit), total: result.length, page }];
   });
 
-  mock.onGet(/\/tickets\/\d+$/).reply((config) => {
-    const id = Number(config.url!.split('/').pop());
+  mock.onGet(/\/tickets\/[\w-]+$/).reply((config) => {
+    const id = config.url!.split('/').pop()!;
     const ticket = tickets.find((t) => t.id === id);
     return ticket ? [200, ticket] : [404, { message: 'Ticket no encontrado' }];
   });
@@ -49,9 +50,9 @@ export function setupMocks() {
     const body = JSON.parse(config.data as string);
     const newTicket: Ticket = {
       ...body,
-      id: ++ticketIdSeq,
+      id: String(++ticketIdSeq),
       state: 'Por Hacer' as const,
-      creator: 1,
+      creatorId: '1',
       creatorName: 'Ana García',
       assignedToName: users.find((u) => u.id === body.assignedTo)?.name ?? null,
       actualHours: 0,
@@ -68,8 +69,8 @@ export function setupMocks() {
     return [201, newTicket];
   });
 
-  mock.onPut(/\/tickets\/\d+$/).reply((config) => {
-    const id  = Number(config.url!.split('/').pop());
+  mock.onPut(/\/tickets\/[\w-]+$/).reply((config) => {
+    const id  = config.url!.split('/').pop()!;
     const body = JSON.parse(config.data as string);
     const idx = tickets.findIndex((t) => t.id === id);
     if (idx === -1) return [404, { message: 'Ticket no encontrado' }];
@@ -77,12 +78,12 @@ export function setupMocks() {
     return [200, tickets[idx]];
   });
 
-  mock.onPost(/\/tickets\/\d+\/transition/).reply((config) => {
+  mock.onPost(/\/tickets\/[\w-]+\/transition/).reply((config) => {
     // Simula backend lento (1 500 ms) para que el efecto optimista sea visible
     // antes de la confirmación. Un 10% de las veces falla para demostrar rollback.
     return new Promise((resolve) => {
       setTimeout(() => {
-        const id   = Number(config.url!.replace('/transition', '').split('/').pop());
+        const id   = config.url!.replace('/transition', '').split('/').pop()!;
         const body = JSON.parse(config.data as string) as { newState: Ticket['state'] };
         const idx  = tickets.findIndex((t) => t.id === id);
         if (idx === -1) { resolve([404, {}]); return; }
@@ -103,16 +104,16 @@ export function setupMocks() {
     });
   });
 
-  mock.onPost(/\/tickets\/\d+\/archive/).reply((config) => {
-    const id  = Number(config.url!.replace('/archive', '').split('/').pop());
+  mock.onPost(/\/tickets\/[\w-]+\/archive/).reply((config) => {
+    const id  = config.url!.replace('/archive', '').split('/').pop()!;
     const idx = tickets.findIndex((t) => t.id === id);
     if (idx === -1) return [404, {}];
-    tickets[idx] = { ...tickets[idx], archived: true, archivedAt: new Date().toISOString(), archivedBy: 1 };
+    tickets[idx] = { ...tickets[idx], archived: true, archivedAt: new Date().toISOString(), archivedBy: '1' };
     return [200, tickets[idx]];
   });
 
-  mock.onPost(/\/tickets\/\d+\/unarchive/).reply((config) => {
-    const id  = Number(config.url!.replace('/unarchive', '').split('/').pop());
+  mock.onPost(/\/tickets\/[\w-]+\/unarchive/).reply((config) => {
+    const id  = config.url!.replace('/unarchive', '').split('/').pop()!;
     const idx = tickets.findIndex((t) => t.id === id);
     if (idx === -1) return [404, {}];
     tickets[idx] = { ...tickets[idx], archived: false, archivedAt: null, archivedBy: null };
@@ -120,18 +121,18 @@ export function setupMocks() {
   });
 
   // ── Comentarios ───────────────────────────────────────────────────────────
-  mock.onGet(/\/tickets\/\d+\/comments/).reply((config) => {
-    const id = Number(config.url!.split('/')[2]);
+  mock.onGet(/\/tickets\/[\w-]+\/comments/).reply((config) => {
+    const id = config.url!.split('/')[2];
     return [200, comments[id] ?? []];
   });
 
-  mock.onPost(/\/tickets\/\d+\/comments/).reply((config) => {
-    const id   = Number(config.url!.split('/')[2]);
+  mock.onPost(/\/tickets\/[\w-]+\/comments/).reply((config) => {
+    const id   = config.url!.split('/')[2];
     const body = JSON.parse(config.data as string);
     const newComment: Comment = {
-      id: ++commentIdSeq,
+      id: String(++commentIdSeq),
       ticketId: id,
-      author: 1,
+      author: '1',
       authorName: 'Ana García',
       content: body.content as string,
       mentions: [],
@@ -144,21 +145,21 @@ export function setupMocks() {
   // ── Usuarios ──────────────────────────────────────────────────────────────
   mock.onGet('/users').reply(200, users);
 
-  mock.onPost(/\/users\/\d+\/activate/).reply((config) => {
-    const id  = Number(config.url!.replace('/activate', '').split('/').pop());
+  mock.onPost(/\/users\/[\w-]+\/activate/).reply((config) => {
+    const id  = config.url!.replace('/activate', '').split('/').pop()!;
     const idx = users.findIndex((u) => u.id === id);
     if (idx !== -1) users[idx] = { ...users[idx], active: true };
     return [200, users[idx]];
   });
 
-  mock.onPost(/\/users\/\d+\/deactivate/).reply((config) => {
-    const id  = Number(config.url!.replace('/deactivate', '').split('/').pop());
+  mock.onPost(/\/users\/[\w-]+\/deactivate/).reply((config) => {
+    const id  = config.url!.replace('/deactivate', '').split('/').pop()!;
     const idx = users.findIndex((u) => u.id === id);
     if (idx !== -1) users[idx] = { ...users[idx], active: false };
     return [200, users[idx]];
   });
 
-  mock.onPost(/\/users\/\d+\/reset-password/).reply(200, { message: 'Email enviado' });
+  mock.onPost(/\/users\/[\w-]+\/reset-password/).reply(200, { message: 'Email enviado' });
 
   // ── Filtros guardados ─────────────────────────────────────────────────────
   mock.onGet('/filters').reply(200, savedFilters);
@@ -166,8 +167,8 @@ export function setupMocks() {
   mock.onPost('/filters').reply((config) => {
     const body = JSON.parse(config.data as string);
     const newFilter: SavedFilter = {
-      id: ++filterIdSeq,
-      userId: 1,
+      id: String(++filterIdSeq),
+      userId: '1',
       name: body.name as string,
       filterConfig: body.filterConfig,
       createdAt: new Date().toISOString(),
@@ -177,8 +178,8 @@ export function setupMocks() {
     return [201, newFilter];
   });
 
-  mock.onDelete(/\/filters\/\d+/).reply((config) => {
-    const id = Number(config.url!.split('/').pop());
+  mock.onDelete(/\/filters\/[\w-]+/).reply((config) => {
+    const id = config.url!.split('/').pop()!;
     savedFilters = savedFilters.filter((f) => f.id !== id);
     return [204, null];
   });
